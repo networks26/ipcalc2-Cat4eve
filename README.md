@@ -39,133 +39,95 @@ Last usable: 192.168.1.46
 Usable hosts: 14
 ```
 
-You do **not** need to write the command-line parser. Starter programs are provided. They already:
-
-- read the IP address from the command line;
-- read the prefix length;
-- convert the IPv4 address into a 32-bit value;
-- check basic input errors;
-- contain code for printing an IPv4 address.
-
-Your job is to fill in the subnet calculations marked `TODO`.
+You do **not** need to write the command-line parser. Starter programs are provided.
 
 ---
 
 ## Task 1 — Calculate One Network by Hand
 
-Before programming, calculate this network yourself:
+Given:
 
 ```text
 IP:     192.168.10.77
 Prefix: /27
 ```
 
-Write the IP address in binary:
-
-Oh, how to convert?
-
-Look:
-```
-echo "obase=2; ibase=10; 192" | bc
-```
-
-To convert binary to decimal:
-
-```
-echo "ibase=2; 101010" | bc
-```
-
+IP address in binary:
 
 ```text
 IP:
-____________________________________________________
+11000000.10101000.00001010.01001101
 ```
 
-Write the `/27` mask in binary:
+The `/27` mask in binary:
 
 ```text
 Mask:
-____________________________________________________
+11111111.11111111.11111111.11100000
 ```
 
 Apply bitwise AND:
 
 ```text
-IP:       __________________________________________
-Mask:     __________________________________________
+IP:       11000000.10101000.00001010.01001101
+Mask:     11111111.11111111.11111111.11100000
           -------------------------------------------
-Network:  __________________________________________
+Network:  11000000.10101000.00001010.01000000
 ```
 
-Now write the answers in decimal:
+Answers in decimal:
 
 ```text
-Netmask:        ______________________________
-Network:        ______________________________
-Broadcast:      ______________________________
-First usable:   ______________________________
-Last usable:    ______________________________
-Usable hosts:   ______________________________
+Netmask:        255.255.255.224
+Network:        192.168.10.64
+Broadcast:      192.168.10.95
+First usable:   192.168.10.65
+Last usable:    192.168.10.94
+Usable hosts:   30
 ```
 
-Check your calculation with the system tool:
+Check:
 
 ```sh
 ipcalc 192.168.10.77/27
 ```
 
+---
 
 ## Task 2 — Choose a Programming Language
 
-Choose **one** directory:
+Chosen language: **Python**
 
-```text
-c/
-python/
-java/
-go/
-pascal/
-asm/
-```
-
-The networking algorithm is the same in every language.
-
-The assembly version is x86-64 GNU assembly for Linux. It uses the C library for input/output: `sscanf()` parses the four IPv4 octets, `strtol()` parses the prefix, and `printf()` prints the result. The subnet arithmetic itself is done in assembly.
-
-Enter your chosen directory, for example:
+Enter the directory:
 
 ```sh
-cd c
+cd python
 ```
 
-Build the starter:
+Build:
 
 ```sh
 make
 ```
 
-Run the example:
+Run:
 
 ```sh
 make run
 ```
 
-The starter should run, but most answers will initially be `0.0.0.0` because the calculations are unfinished.
-
 ---
 
 ## Task 3 — Complete the Subnet Calculator
 
-Find the variables marked `TODO` in your source file.
-
-The inputs have already been parsed for you:
+The inputs are:
 
 ```text
 ip      = IPv4 address represented as 32 bits
 prefix  = number of network bits
 ```
 
-You need to calculate:
+The program calculates:
 
 ```text
 mask
@@ -176,19 +138,70 @@ last usable address
 number of usable hosts
 ```
 
-Think about these questions before writing code:
+### Questions
 
 1. If the prefix is `/28`, how many host bits are there?
+
+```text
+32 - 28 = 4 host bits
+```
+
 2. How can you create a 32-bit value with 28 leading `1` bits?
+
+```text
+11111111.11111111.11111111.11110000
+```
+
+In decimal:
+
+```text
+255.255.255.240
+```
+
 3. Which bitwise operation gives the network address?
+
+```text
+IP AND mask
+```
+
 4. Which bits must be set to `1` to obtain the broadcast address?
+
+All host bits must be set to `1`.
+
+```text
+broadcast = network OR (NOT mask)
+```
+
 5. Why is the first usable address `network + 1`?
+
+The network address identifies the subnet itself and cannot normally be assigned to a host. Therefore the next address is the first usable address.
+
 6. Why is the last usable address `broadcast - 1`?
+
+The broadcast address is reserved for broadcasting to all hosts on the subnet, so the address before it is the last usable address.
+
 7. Why is the normal usable-host calculation `2^(host bits) - 2`?
 
-Do **not** call `ipcalc` from your program. Your program must perform the calculation itself.
+There are `2^(host bits)` total addresses. The network and broadcast addresses are reserved, so two addresses are subtracted.
 
-After editing, rebuild and run:
+```text
+usable hosts = 2^(host bits) - 2
+```
+
+The Python calculations are:
+
+```python
+host_bits = 32 - prefix
+
+mask = (0xFFFFFFFF << host_bits) & 0xFFFFFFFF
+network = ip & mask
+broadcast = network | (~mask & 0xFFFFFFFF)
+first = network + 1
+last = broadcast - 1
+hosts = (1 << host_bits) - 2
+```
+
+After editing:
 
 ```sh
 make
@@ -197,65 +210,81 @@ make run
 
 ---
 
-## Task 4 — Test Your Program
+## Task 4 — Test the Program
 
-A file called `tests.txt` is provided in the parent directory:
+Show the test cases:
 
 ```sh
 cat ../tests.txt
 ```
 
-You should see several IP/prefix pairs.
-
-Run the automatic tests:
+Run:
 
 ```sh
 make test
 ```
 
-The starter version should fail. After your calculations are correct, every test should say `PASS`.
-
-Example:
+Expected result:
 
 ```text
 PASS: 192.168.1.42/24
 PASS: 192.168.1.42/28
-...
+PASS: 10.0.17.201/20
+PASS: 172.16.4.129/26
+PASS: 212.34.250.14/28
+PASS: 203.0.113.19/30
+PASS: 130.10.20.30/1
 ```
-
-Do not modify `test.sh` to make your program pass.
 
 ---
 
 ## Task 5 — Verify with `ipcalc`
 
-Choose at least two entries from `tests.txt` and compare your program with the real `ipcalc` utility.
-
-For example:
-
-```sh
-./ipcalc2 192.168.1.42 28
-ipcalc 192.168.1.42/28
-```
-
-For Python use:
+Test 1:
 
 ```sh
 python3 ipcalc2.py 192.168.1.42 28
+ipcalc 192.168.1.42/28
 ```
 
-For Java use:
+Result:
+
+```text
+IP: 192.168.1.42
+Netmask: 255.255.255.240
+Network: 192.168.1.32
+Broadcast: 192.168.1.47
+First usable: 192.168.1.33
+Last usable: 192.168.1.46
+Usable hosts: 14
+```
+
+Test 2:
 
 ```sh
-java IpCalc 192.168.1.42 28
+python3 ipcalc2.py 172.16.4.129 26
+ipcalc 172.16.4.129/26
 ```
 
+Result:
+
+```text
+IP: 172.16.4.129
+Netmask: 255.255.255.192
+Network: 172.16.4.128
+Broadcast: 172.16.4.191
+First usable: 172.16.4.129
+Last usable: 172.16.4.190
+Usable hosts: 62
+```
+
+The results from the program match the subnet information calculated by `ipcalc`.
+
+---
 
 ## Task 6 — Run All Test Networks with a Shell Loop
 
-You already used `while read` in the previous lab. Now use it to run your own program repeatedly.
-
-First, just read the input file:
+Read the input file:
 
 ```sh
 while read ip prefix; do
@@ -263,51 +292,40 @@ while read ip prefix; do
 done < ../tests.txt
 ```
 
-Now run your program for every line.
-
-For C, Go, Pascal, or assembly:
+Run the program for every line:
 
 ```sh
 while read ip prefix; do
     echo "===== $ip/$prefix ====="
-    ./ipcalc2 "$ip" "$prefix"
+    python3 ipcalc2.py "$ip" "$prefix"
 done < ../tests.txt
 ```
 
-For Python replace `./ipcalc2` with:
-
-```text
-python3 ipcalc2.py
-```
-
-For Java replace it with:
-
-```text
-java IpCalc
-```
-
-
-When it works, run it again and save the complete output with `tee`:
+Save the output:
 
 ```sh
 while read ip prefix; do
     echo "===== $ip/$prefix ====="
-    ./ipcalc2 "$ip" "$prefix"
+    python3 ipcalc2.py "$ip" "$prefix"
 done < ../tests.txt | tee results.txt
 ```
 
-Use the correct command for your chosen language.
-
-Read the result:
+Read it:
 
 ```sh
 cat results.txt
 ```
 
-Count its lines:
+Count the lines:
 
 ```sh
 wc -l results.txt
+```
+
+Number of lines in `results.txt`:
+
+```text
+56
 ```
 
 Show only calculated network addresses:
@@ -316,73 +334,101 @@ Show only calculated network addresses:
 grep '^Network:' results.txt
 ```
 
-Write the number of lines in `results.txt`:
+Result:
 
 ```text
-____________________
+Network: 192.168.1.0
+Network: 192.168.1.32
+Network: 10.0.16.0
+Network: 172.16.4.128
+Network: 212.34.250.0
+Network: 203.0.113.16
+Network: 128.0.0.0
 ```
 
 ---
+
 ## Challenge — Same Network or Router?
 
-Suppose your machine is:
+My machine:
 
 ```text
 192.168.10.17/27
 ```
 
-Consider these destinations:
+The `/27` mask is:
 
 ```text
-192.168.10.29
-192.168.10.35
-8.8.8.8
+255.255.255.224
 ```
 
-For each destination, calculate its network using the same mask and decide whether the destination is on the same IP network.
+The machine belongs to:
 
 ```text
-192.168.10.29: same network / router needed: __________________
-192.168.10.35: same network / router needed: __________________
-8.8.8.8:       same network / router needed: __________________
+192.168.10.0/27
 ```
 
-The useful test is:
+Answers:
+
+```text
+192.168.10.29: same network / router needed: same network
+192.168.10.35: same network / router needed: router needed
+8.8.8.8:       same network / router needed: router needed
+```
+
+For `192.168.10.29`:
+
+```text
+192.168.10.17 AND mask = 192.168.10.0
+192.168.10.29 AND mask = 192.168.10.0
+```
+
+The networks are equal, so they are on the same subnet.
+
+For `192.168.10.35`:
+
+```text
+192.168.10.35 AND mask = 192.168.10.32
+```
+
+This is a different subnet, so a router is needed.
+
+For `8.8.8.8`:
+
+```text
+8.8.8.8 AND mask = 8.8.8.0
+```
+
+This is also a different subnet, so a router is needed.
+
+The test is:
 
 ```text
 (my_ip AND mask) == (destination_ip AND mask)
 ```
 
-If the two network addresses are equal, the destination is on the same subnet. Otherwise the packet normally has to be sent toward a router.
-
-Optional programming challenge: extend your program, or write a second small program, that performs this test automatically.
+If the network addresses are equal, the destination is on the same subnet. Otherwise, the packet has to be sent toward a router.
 
 ---
 
 ## Git Submission
 
-Your final commit must contain:
+Final files:
 
-- your completed source file;
-- `results.txt`;
-- this `README.md` with your answers.
+- `python/ipcalc2.py`
+- `python/results.txt`
+- `README.md`
 
-Check your changes:
+Check:
 
 ```sh
 git status
 ```
 
-Add the files explicitly. For example, if you chose C:
+Add:
 
 ```sh
-git add c/ipcalc2.c c/results.txt README.md
-```
-
-If you are already inside the `c/` directory:
-
-```sh
-git add ipcalc2.c results.txt ../README.md
+git add ipcalc2.py results.txt ../README.md
 ```
 
 Commit:
@@ -391,20 +437,20 @@ Commit:
 git commit -m "Complete IPv4 subnet calculator"
 ```
 
-Check the commit:
+Check commit:
 
 ```sh
 git show --stat
+```
+
+Final test:
+
+```sh
+make test
 ```
 
 Push:
 
 ```sh
 git push
-```
-
-Before finishing, make sure this succeeds in your chosen language directory:
-
-```sh
-make test
 ```
