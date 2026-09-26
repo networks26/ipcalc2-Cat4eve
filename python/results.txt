@@ -1,0 +1,56 @@
+===== 192.168.1.42/24 =====
+IP: 192.168.1.42
+Netmask: 255.255.255.0
+Network: 192.168.1.0
+Broadcast: 192.168.1.255
+First usable: 192.168.1.1
+Last usable: 192.168.1.254
+Usable hosts: 254
+===== 192.168.1.42/28 =====
+IP: 192.168.1.42
+Netmask: 255.255.255.240
+Network: 192.168.1.32
+Broadcast: 192.168.1.47
+First usable: 192.168.1.33
+Last usable: 192.168.1.46
+Usable hosts: 14
+===== 10.0.17.201/20 =====
+IP: 10.0.17.201
+Netmask: 255.255.240.0
+Network: 10.0.16.0
+Broadcast: 10.0.31.255
+First usable: 10.0.16.1
+Last usable: 10.0.31.254
+Usable hosts: 4094
+===== 172.16.4.129/26 =====
+IP: 172.16.4.129
+Netmask: 255.255.255.192
+Network: 172.16.4.128
+Broadcast: 172.16.4.191
+First usable: 172.16.4.129
+Last usable: 172.16.4.190
+Usable hosts: 62
+===== 212.34.250.14/28 =====
+IP: 212.34.250.14
+Netmask: 255.255.255.240
+Network: 212.34.250.0
+Broadcast: 212.34.250.15
+First usable: 212.34.250.1
+Last usable: 212.34.250.14
+Usable hosts: 14
+===== 203.0.113.19/30 =====
+IP: 203.0.113.19
+Netmask: 255.255.255.252
+Network: 203.0.113.16
+Broadcast: 203.0.113.19
+First usable: 203.0.113.17
+Last usable: 203.0.113.18
+Usable hosts: 2
+===== 130.10.20.30/1 =====
+IP: 130.10.20.30
+Netmask: 128.0.0.0
+Network: 128.0.0.0
+Broadcast: 255.255.255.255
+First usable: 128.0.0.1
+Last usable: 255.255.255.254
+Usable hosts: 2147483646

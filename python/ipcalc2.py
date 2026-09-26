@@ -33,13 +33,14 @@ def main():
         print('prefix must be between 1 and 30', file=sys.stderr)
         return 2
 
-    # Parsing is finished. Fill in only these calculations.
-    mask = 0       # TODO
-    network = 0    # TODO
-    broadcast = 0  # TODO
-    first = 0      # TODO
-    last = 0       # TODO
-    hosts = 0      # TODO
+    host_bits = 32 - prefix
+
+    mask = (0xFFFFFFFF << host_bits) & 0xFFFFFFFF
+    network = ip & mask
+    broadcast = network | (~mask & 0xFFFFFFFF)
+    first = network + 1
+    last = broadcast - 1
+    hosts = (1 << host_bits) - 2
 
     print(f'IP: {format_ipv4(ip)}')
     print(f'Netmask: {format_ipv4(mask)}')
